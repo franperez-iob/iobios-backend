@@ -1,0 +1,108 @@
+import { Injectable, UnauthorizedException, Inject } from '@nestjs/common';
+import { IAuthenticationStrategy, AuthStrategyType } from '../../domain/ports/authentication-strategy.port';
+import { Employee } from '../../../employees/domain/entities/employee.entity';
+import { IEmployeePersistencePort, EMPLOYEE_PERSISTENCE_PORT } from '../../../employees/domain/ports/employee.persistence.port';
+// import { google } from 'googleapis';
+// import axios from 'axios';
+
+/**
+ * Google OAuth2 Authentication Strategy (TEMPLATE)
+ *
+ * This is a template for implementing Google SSO authentication.
+ * To use this in production:
+ *
+ * 1. Install dependencies:
+ *    npm install google-auth-library axios
+ *
+ * 2. Set environment variables:
+ *    GOOGLE_CLIENT_ID=your-client-id
+ *    GOOGLE_CLIENT_SECRET=your-client-secret
+ *
+ * 3. In auth.module.ts, import and add to providers:
+ *    {
+ *      provide: AUTHENTICATION_STRATEGY,
+ *      useFactory: (passwordStrategy, googleStrategy) => [
+ *        passwordStrategy,
+ *        googleStrategy,
+ *      ],
+ *      inject: [PasswordAuthStrategy, GoogleAuthStrategy],
+ *    }
+ *
+ * 4. Usage (from frontend):
+ *    POST /auth/login?strategy=google
+ *    Body: { idToken: "google-jwt-token" }
+ */
+@Injectable()
+export class GoogleAuthStrategy implements IAuthenticationStrategy {
+  // private oauth2Client: InstanceType<typeof google.auth.OAuth2>;
+
+  constructor(
+    @Inject(EMPLOYEE_PERSISTENCE_PORT)
+    private readonly employeeRepo: IEmployeePersistencePort,
+    // private readonly configService: ConfigService,
+  ) {
+    // TODO: Initialize Google OAuth2 client
+    // const clientId = this.configService.get('GOOGLE_CLIENT_ID');
+    // const clientSecret = this.configService.get('GOOGLE_CLIENT_SECRET');
+    // const redirectUrl = this.configService.get('GOOGLE_REDIRECT_URL');
+    // this.oauth2Client = new google.auth.OAuth2(clientId, clientSecret, redirectUrl);
+  }
+
+  async authenticate(googleToken: any): Promise<Employee> {
+    // const { idToken } = googleToken;
+
+    // if (!idToken) {
+    //   throw new UnauthorizedException('Google ID token is required');
+    // }
+
+    // try {
+    //   // ✅ Step 1: Verify Google token
+    //   const ticket = await this.oauth2Client.verifyIdToken({
+    //     idToken,
+    //     audience: this.configService.get('GOOGLE_CLIENT_ID'),
+    //   });
+
+    //   const payload = ticket.getPayload();
+    //   const googleId = payload['sub'];
+    //   const email = payload['email'];
+    //   const name = payload['name'];
+
+    //   // ✅ Step 2: Find or create user in employees BC
+    //   let employee = await this.employeeRepo.findByEmail(email);
+
+    //   if (!employee) {
+    //     // Create new employee from Google profile
+    //     const [firstName, ...lastNameParts] = name.split(' ');
+    //     const newEmployee = {
+    //       firstName,
+    //       lastName: lastNameParts.join(' '),
+    //       email,
+    //       password: '', // OAuth users don't have passwords
+    //       role: 'EMPLOYEE',
+    //       isManager: false,
+    //       department: '',
+    //       position: '',
+    //       managerId: null,
+    //       isActive: true,
+    //       vacationDaysUsed: 0,
+    //       vacationDaysYear: 20,
+    //     };
+    //     employee = await this.employeeRepo.save(newEmployee);
+    //   }
+
+    //   return employee;
+    // } catch (error) {
+    //   throw new UnauthorizedException(`Google authentication failed: ${error.message}`);
+    // }
+
+    throw new UnauthorizedException('Google OAuth2 strategy is not yet implemented. Please use password authentication.');
+  }
+
+  supports(type: AuthStrategyType | string): boolean {
+    return type === AuthStrategyType.GOOGLE || type === 'google';
+  }
+
+  getName(): string {
+    return 'Google OAuth2 Authentication';
+  }
+}
